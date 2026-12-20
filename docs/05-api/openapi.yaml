@@ -1,0 +1,5335 @@
+openapi: 3.1.0
+info:
+  title: AI Workforce · внутренний HTTP API
+  version: 0.1.0
+  description: Проект. Значения x-access и семантика ответов описаны в contract.md.
+security:
+- session: []
+paths:
+  /api/v1/auth/register:
+    post:
+      summary: Регистрация
+      operationId: postAuthRegister
+      tags:
+      - auth
+      x-access: public
+      responses:
+        '202':
+          description: Успешное выполнение
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Registration'
+  /api/v1/auth/login:
+    post:
+      summary: Вход
+      operationId: postAuthLogin
+      tags:
+      - auth
+      x-access: public
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          headers:
+            Set-Cookie:
+              description: Непрозрачный идентификатор awf_session, HttpOnly, SameSite=Lax, Secure при HTTPS
+              schema:
+                type: string
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+  /api/v1/auth/verify:
+    post:
+      summary: Подтверждение почты
+      operationId: postAuthVerify
+      tags:
+      - auth
+      x-access: public
+      responses:
+        '204':
+          description: Успешное выполнение
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Token'
+  /api/v1/auth/forgot:
+    post:
+      summary: Запрос письма
+      operationId: postAuthForgot
+      tags:
+      - auth
+      x-access: public
+      responses:
+        '202':
+          description: Успешное выполнение
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Email'
+  /api/v1/auth/reset:
+    post:
+      summary: Смена пароля
+      operationId: postAuthReset
+      tags:
+      - auth
+      x-access: public
+      responses:
+        '204':
+          description: Успешное выполнение
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reset'
+  /api/v1/auth/session:
+    get:
+      summary: Текущая сессия
+      operationId: getAuthSession
+      tags:
+      - auth
+      x-access: user
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/auth/logout:
+    post:
+      summary: Завершить сессию
+      operationId: postAuthLogout
+      tags:
+      - auth
+      x-access: user
+      responses:
+        '204':
+          description: Успешное выполнение
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+  /api/v1/auth/logout-all:
+    post:
+      summary: Отозвать все сессии
+      operationId: postAuthLogoutAll
+      tags:
+      - auth
+      x-access: user
+      responses:
+        '204':
+          description: Успешное выполнение
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+  /api/v1/organizations:
+    get:
+      summary: Мои организации
+      operationId: getOrganizations
+      tags:
+      - organizations
+      x-access: user
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationPage'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+    post:
+      summary: Создать пространство
+      operationId: postOrganizations
+      tags:
+      - organizations
+      x-access: verified
+      responses:
+        '201':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationCreate'
+  /api/v1/invitations/accept:
+    post:
+      summary: Принять приглашение
+      operationId: postInvitationsAccept
+      tags:
+      - invitations
+      x-access: verified
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Token'
+  /api/v1/organizations/{orgId}:
+    get:
+      summary: Профиль компании
+      operationId: getOrganizationsOrgid
+      tags:
+      - organizations
+      x-access: all
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      summary: Обновить профиль
+      operationId: putOrganizationsOrgid
+      tags:
+      - organizations
+      x-access: manage
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationEdit'
+  /api/v1/organizations/{orgId}/archive:
+    post:
+      summary: Архивировать организацию
+      operationId: postOrganizationsOrgidArchive
+      tags:
+      - archive
+      x-access: owner
+      responses:
+        '204':
+          description: Успешное выполнение
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Revision'
+  /api/v1/organizations/{orgId}/members:
+    get:
+      summary: Участники
+      operationId: getOrganizationsOrgidMembers
+      tags:
+      - members
+      x-access: manage
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberPage'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+  /api/v1/organizations/{orgId}/invitations:
+    post:
+      summary: Отправить приглашение
+      operationId: postOrganizationsOrgidInvitations
+      tags:
+      - invitations
+      x-access: manage
+      responses:
+        '201':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Invite'
+  /api/v1/organizations/{orgId}/invitations/{invitationId}:
+    delete:
+      summary: Отозвать приглашение
+      operationId: deleteOrganizationsOrgidInvitationsInvitationid
+      tags:
+      - invitations
+      x-access: manage
+      responses:
+        '204':
+          description: Успешное выполнение
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: invitationId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+  /api/v1/organizations/{orgId}/members/{userId}:
+    put:
+      summary: Изменить роль
+      operationId: putOrganizationsOrgidMembersUserid
+      tags:
+      - members
+      x-access: owner
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: userId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleEdit'
+    delete:
+      summary: Удалить участника
+      operationId: deleteOrganizationsOrgidMembersUserid
+      tags:
+      - members
+      x-access: owner
+      responses:
+        '204':
+          description: Успешное выполнение
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: userId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+  /api/v1/organizations/{orgId}/transfer:
+    post:
+      summary: Передать владение
+      operationId: postOrganizationsOrgidTransfer
+      tags:
+      - transfer
+      x-access: owner
+      responses:
+        '204':
+          description: Успешное выполнение
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Transfer'
+  /api/v1/organizations/{orgId}/agents:
+    get:
+      summary: Сотрудники
+      operationId: getOrganizationsOrgidAgents
+      tags:
+      - agents
+      x-access: all
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentPage'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+    post:
+      summary: Создать черновик
+      operationId: postOrganizationsOrgidAgents
+      tags:
+      - agents
+      x-access: manage
+      responses:
+        '201':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentDetail'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentCreate'
+  /api/v1/organizations/{orgId}/agents/{agentId}:
+    get:
+      summary: Конфигурация
+      operationId: getOrganizationsOrgidAgentsAgentid
+      tags:
+      - agents
+      x-access: manage
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentDetail'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: agentId
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      summary: Сохранить черновик
+      operationId: putOrganizationsOrgidAgentsAgentid
+      tags:
+      - agents
+      x-access: manage
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentDetail'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: agentId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentDraft'
+  /api/v1/organizations/{orgId}/agents/{agentId}/publish:
+    post:
+      summary: Опубликовать
+      operationId: postOrganizationsOrgidAgentsAgentidPublish
+      tags:
+      - agents
+      x-access: manage
+      responses:
+        '201':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Version'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: agentId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Revision'
+  /api/v1/organizations/{orgId}/agents/{agentId}/versions:
+    get:
+      summary: Публикации
+      operationId: getOrganizationsOrgidAgentsAgentidVersions
+      tags:
+      - agents
+      x-access: manage
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionPage'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: agentId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+  /api/v1/organizations/{orgId}/agents/{agentId}/activation:
+    put:
+      summary: Изменить активность
+      operationId: putOrganizationsOrgidAgentsAgentidActivation
+      tags:
+      - agents
+      x-access: manage
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agent'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: agentId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Activation'
+  /api/v1/organizations/{orgId}/bases:
+    get:
+      summary: Базы знаний
+      operationId: getOrganizationsOrgidBases
+      tags:
+      - bases
+      x-access: manage
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasePage'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+    post:
+      summary: Создать базу
+      operationId: postOrganizationsOrgidBases
+      tags:
+      - bases
+      x-access: manage
+      responses:
+        '201':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Base'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Name'
+  /api/v1/organizations/{orgId}/bases/{baseId}:
+    delete:
+      summary: Архивировать базу
+      operationId: deleteOrganizationsOrgidBasesBaseid
+      tags:
+      - bases
+      x-access: manage
+      responses:
+        '204':
+          description: Успешное выполнение
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: baseId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+  /api/v1/organizations/{orgId}/bases/{baseId}/documents:
+    get:
+      summary: Документы
+      operationId: getOrganizationsOrgidBasesBaseidDocuments
+      tags:
+      - bases
+      x-access: manage
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentPage'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: baseId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+    post:
+      summary: Добавить текст или FAQ
+      operationId: postOrganizationsOrgidBasesBaseidDocuments
+      tags:
+      - bases
+      x-access: manage
+      responses:
+        '202':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: baseId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Source'
+  /api/v1/organizations/{orgId}/bases/{baseId}/documents/upload:
+    post:
+      summary: Загрузить TXT или Markdown
+      operationId: postOrganizationsOrgidBasesBaseidDocumentsUpload
+      tags:
+      - bases
+      x-access: manage
+      responses:
+        '202':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: baseId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+  /api/v1/organizations/{orgId}/bases/{baseId}/documents/{documentId}:
+    get:
+      summary: Исходный текст
+      operationId: getOrganizationsOrgidBasesBaseidDocumentsDocumentid
+      tags:
+      - bases
+      x-access: manage
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentDetail'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: baseId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: documentId
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      summary: Заменить текст и запустить индексирование
+      operationId: putOrganizationsOrgidBasesBaseidDocumentsDocumentid
+      tags:
+      - bases
+      x-access: manage
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: baseId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: documentId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SourceEdit'
+    delete:
+      summary: Снять документ с публикации
+      operationId: deleteOrganizationsOrgidBasesBaseidDocumentsDocumentid
+      tags:
+      - bases
+      x-access: manage
+      responses:
+        '204':
+          description: Успешное выполнение
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: baseId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: documentId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: revision
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+  /api/v1/organizations/{orgId}/bases/{baseId}/search:
+    post:
+      summary: Проверить поиск
+      operationId: postOrganizationsOrgidBasesBaseidSearch
+      tags:
+      - bases
+      x-access: manage
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hits'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: baseId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Search'
+  /api/v1/organizations/{orgId}/services:
+    get:
+      summary: Список и поиск · services
+      operationId: getOrganizationsOrgidServices
+      tags:
+      - services
+      x-access: all
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServicePage'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: q
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+    post:
+      summary: Добавить услугу
+      operationId: postOrganizationsOrgidServices
+      tags:
+      - services
+      x-access: manage
+      responses:
+        '201':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceInput'
+  /api/v1/organizations/{orgId}/services/{serviceId}:
+    put:
+      summary: Изменить услугу
+      operationId: putOrganizationsOrgidServicesServiceid
+      tags:
+      - services
+      x-access: manage
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: serviceId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceEdit'
+  /api/v1/organizations/{orgId}/resources:
+    get:
+      summary: Список и поиск · resources
+      operationId: getOrganizationsOrgidResources
+      tags:
+      - resources
+      x-access: all
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResourcePage'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: q
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+    post:
+      summary: Добавить ресурс
+      operationId: postOrganizationsOrgidResources
+      tags:
+      - resources
+      x-access: manage
+      responses:
+        '201':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resource'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResourceInput'
+  /api/v1/organizations/{orgId}/resources/{resourceId}:
+    put:
+      summary: Изменить ресурс
+      operationId: putOrganizationsOrgidResourcesResourceid
+      tags:
+      - resources
+      x-access: manage
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resource'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: resourceId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResourceEdit'
+  /api/v1/organizations/{orgId}/customers:
+    get:
+      summary: Список и поиск · customers
+      operationId: getOrganizationsOrgidCustomers
+      tags:
+      - customers
+      x-access: work
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerPage'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: q
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+    post:
+      summary: Добавить карточку клиента
+      operationId: postOrganizationsOrgidCustomers
+      tags:
+      - customers
+      x-access: work
+      responses:
+        '201':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerInput'
+  /api/v1/organizations/{orgId}/customers/{customerId}:
+    put:
+      summary: Изменить карточку клиента
+      operationId: putOrganizationsOrgidCustomersCustomerid
+      tags:
+      - customers
+      x-access: work
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: customerId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerEdit'
+    get:
+      summary: Карточка клиента
+      operationId: getOrganizationsOrgidCustomersCustomerid
+      tags:
+      - customers
+      x-access: work
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: customerId
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/organizations/{orgId}/schedule:
+    get:
+      summary: График
+      operationId: getOrganizationsOrgidSchedule
+      tags:
+      - schedule
+      x-access: all
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Schedule'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: resourceId
+        required: false
+        schema:
+          type: string
+          format: uuid
+    put:
+      summary: Заменить график
+      operationId: putOrganizationsOrgidSchedule
+      tags:
+      - schedule
+      x-access: manage
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Schedule'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: resourceId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Schedule'
+  /api/v1/organizations/{orgId}/slots:
+    get:
+      summary: Доступное время
+      operationId: getOrganizationsOrgidSlots
+      tags:
+      - slots
+      x-access: all
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Slots'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: serviceId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: day
+        required: true
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: resourceId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+  /api/v1/organizations/{orgId}/appointments:
+    get:
+      summary: Календарь
+      operationId: getOrganizationsOrgidAppointments
+      tags:
+      - appointments
+      x-access: all
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentPage'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: from
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: to
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: customerId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: resourceId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+    post:
+      summary: Забронировать вручную
+      operationId: postOrganizationsOrgidAppointments
+      tags:
+      - appointments
+      x-access: work
+      responses:
+        '201':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appointment'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Book'
+  /api/v1/organizations/{orgId}/appointments/{appointmentId}:
+    get:
+      summary: Карточка записи
+      operationId: getOrganizationsOrgidAppointmentsAppointmentid
+      tags:
+      - appointments
+      x-access: all
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appointment'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: appointmentId
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/organizations/{orgId}/appointments/{appointmentId}/history:
+    get:
+      summary: История записи
+      operationId: getOrganizationsOrgidAppointmentsAppointmentidHistory
+      tags:
+      - appointments
+      x-access: work
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangePage'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: appointmentId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+  /api/v1/organizations/{orgId}/appointments/{appointmentId}/move:
+    post:
+      summary: Перенести
+      operationId: postOrganizationsOrgidAppointmentsAppointmentidMove
+      tags:
+      - appointments
+      x-access: work
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appointment'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: appointmentId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Move'
+  /api/v1/organizations/{orgId}/appointments/{appointmentId}/cancel:
+    post:
+      summary: Отменить
+      operationId: postOrganizationsOrgidAppointmentsAppointmentidCancel
+      tags:
+      - appointments
+      x-access: work
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appointment'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: appointmentId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cancel'
+  /api/v1/organizations/{orgId}/appointments/{appointmentId}/transition:
+    post:
+      summary: Изменить статус
+      operationId: postOrganizationsOrgidAppointmentsAppointmentidTransition
+      tags:
+      - appointments
+      x-access: work
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appointment'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: appointmentId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Transition'
+  /api/v1/organizations/{orgId}/conversations:
+    get:
+      summary: Очередь обращений
+      operationId: getOrganizationsOrgidConversations
+      tags:
+      - conversations
+      x-access: all
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationPage'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: q
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: state
+        required: false
+        schema:
+          type: string
+          enum:
+          - ai
+          - waiting
+          - human
+          - closed
+      - in: query
+        name: customerId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: agentId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+  /api/v1/organizations/{orgId}/conversations/{conversationId}:
+    get:
+      summary: Обращение
+      operationId: getOrganizationsOrgidConversationsConversationid
+      tags:
+      - conversations
+      x-access: all
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: conversationId
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/organizations/{orgId}/conversations/{conversationId}/messages:
+    get:
+      summary: История
+      operationId: getOrganizationsOrgidConversationsConversationidMessages
+      tags:
+      - conversations
+      x-access: all
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessagePage'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: conversationId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+    post:
+      summary: Ответить вручную
+      operationId: postOrganizationsOrgidConversationsConversationidMessages
+      tags:
+      - conversations
+      x-access: work
+      responses:
+        '201':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: conversationId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reply'
+  /api/v1/organizations/{orgId}/conversations/{conversationId}/claim:
+    post:
+      summary: Перехватить
+      operationId: postOrganizationsOrgidConversationsConversationidClaim
+      tags:
+      - conversations
+      x-access: work
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: conversationId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Epoch'
+  /api/v1/organizations/{orgId}/conversations/{conversationId}/release:
+    post:
+      summary: Вернуть агенту
+      operationId: postOrganizationsOrgidConversationsConversationidRelease
+      tags:
+      - conversations
+      x-access: work
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: conversationId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Epoch'
+  /api/v1/organizations/{orgId}/conversations/{conversationId}/close:
+    post:
+      summary: Закрыть
+      operationId: postOrganizationsOrgidConversationsConversationidClose
+      tags:
+      - conversations
+      x-access: work
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: conversationId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Epoch'
+  /api/v1/organizations/{orgId}/conversations/{conversationId}/proposals:
+    get:
+      summary: Предложения
+      operationId: getOrganizationsOrgidConversationsConversationidProposals
+      tags:
+      - conversations
+      x-access: work
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProposalPage'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: conversationId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+  /api/v1/organizations/{orgId}/conversations/{conversationId}/proposals/{proposalId}/review:
+    post:
+      summary: Решение оператора
+      operationId: postOrganizationsOrgidConversationsConversationidProposalsProposalidReview
+      tags:
+      - conversations
+      x-access: work
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proposal'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: conversationId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: proposalId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+  /api/v1/organizations/{orgId}/conversations/{conversationId}/traces:
+    get:
+      summary: Диагностика ходов
+      operationId: getOrganizationsOrgidConversationsConversationidTraces
+      tags:
+      - conversations
+      x-access: manage
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TracePage'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: conversationId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+  /api/v1/organizations/{orgId}/playgrounds:
+    post:
+      summary: Открыть симуляцию
+      operationId: postOrganizationsOrgidPlaygrounds
+      tags:
+      - playgrounds
+      x-access: manage
+      responses:
+        '201':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreviewSession'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Preview'
+  /api/v1/organizations/{orgId}/playgrounds/{previewId}/turns:
+    post:
+      summary: Выполнить тестовый ход
+      operationId: postOrganizationsOrgidPlaygroundsPreviewidTurns
+      tags:
+      - playgrounds
+      x-access: manage
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreviewResult'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: previewId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreviewInput'
+  /api/v1/organizations/{orgId}/playgrounds/{previewId}:
+    delete:
+      summary: Завершить симуляцию
+      operationId: deleteOrganizationsOrgidPlaygroundsPreviewid
+      tags:
+      - playgrounds
+      x-access: manage
+      responses:
+        '204':
+          description: Успешное выполнение
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: previewId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+  /api/v1/organizations/{orgId}/bots:
+    get:
+      summary: Подключения Telegram
+      operationId: getOrganizationsOrgidBots
+      tags:
+      - bots
+      x-access: manage
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BotPage'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+    post:
+      summary: Проверить и добавить бота
+      operationId: postOrganizationsOrgidBots
+      tags:
+      - bots
+      x-access: manage
+      responses:
+        '201':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bot'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BotCreate'
+  /api/v1/organizations/{orgId}/bots/{botId}:
+    put:
+      summary: Назначить сотрудника или отключить
+      operationId: putOrganizationsOrgidBotsBotid
+      tags:
+      - bots
+      x-access: manage
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bot'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: botId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BotEdit'
+  /api/v1/organizations/{orgId}/bots/{botId}/check:
+    post:
+      summary: Проверить доступность
+      operationId: postOrganizationsOrgidBotsBotidCheck
+      tags:
+      - bots
+      x-access: manage
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bot'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: botId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+  /api/v1/organizations/{orgId}/stats:
+    get:
+      summary: Сводка
+      operationId: getOrganizationsOrgidStats
+      tags:
+      - stats
+      x-access: all
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stats'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: from
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: to
+        required: true
+        schema:
+          type: string
+          format: date-time
+  /api/v1/organizations/{orgId}/audit:
+    get:
+      summary: Журнал действий
+      operationId: getOrganizationsOrgidAudit
+      tags:
+      - audit
+      x-access: manage
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditPage'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: requestId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+  /api/v1/organizations/{orgId}/events:
+    get:
+      summary: Поток событий
+      operationId: getOrganizationsOrgidEvents
+      tags:
+      - events
+      x-access: all
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: Last-Event-ID
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+  /api/v1/platform/organizations:
+    get:
+      summary: Организации
+      operationId: getPlatformOrganizations
+      tags:
+      - platform
+      x-access: platform
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformOrgPage'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+  /api/v1/platform/errors:
+    get:
+      summary: Системные ошибки
+      operationId: getPlatformErrors
+      tags:
+      - platform
+      x-access: platform
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemErrorPage'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+  /api/v1/platform/users:
+    get:
+      summary: Учётные записи
+      operationId: getPlatformUsers
+      tags:
+      - platform
+      x-access: platform
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSummaryPage'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+  /api/v1/platform/stats:
+    get:
+      summary: Агрегаты платформы
+      operationId: getPlatformStats
+      tags:
+      - platform
+      x-access: platform
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stats'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/platform/organizations/{orgId}:
+    put:
+      summary: Изменить блокировку
+      operationId: putPlatformOrganizationsOrgid
+      tags:
+      - '{orgId}'
+      x-access: platform
+      responses:
+        '204':
+          description: Успешное выполнение
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: orgId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Block'
+  /api/v1/platform/users/{userId}:
+    put:
+      summary: Изменить доступ
+      operationId: putPlatformUsersUserid
+      tags:
+      - platform
+      x-access: platform
+      responses:
+        '204':
+          description: Успешное выполнение
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: userId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Disable'
+  /api/v1/platform/providers/{provider}:
+    put:
+      summary: Переключить провайдера
+      operationId: putPlatformProvidersProvider
+      tags:
+      - platform
+      x-access: platform
+      responses:
+        '204':
+          description: Успешное выполнение
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: provider
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Idempotency'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Provider'
+  /api/v1/health/live:
+    get:
+      summary: Проверка live
+      operationId: getHealthLive
+      tags:
+      - health
+      x-access: public
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security: []
+  /api/v1/health/ready:
+    get:
+      summary: Проверка ready
+      operationId: getHealthReady
+      tags:
+      - health
+      x-access: public
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        default:
+          description: Ошибка запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: База недоступна или миграции не применены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+      security: []
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: awf_session
+  parameters:
+    Csrf:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+    Idempotency:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    Problem:
+      type: object
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          minLength: 1
+          maxLength: 255
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        status:
+          type: integer
+          minimum: 0
+        code:
+          type: string
+          minLength: 1
+          maxLength: 255
+        requestId:
+          type: string
+          format: uuid
+        detail:
+          type: string
+          maxLength: 16000
+        retryAfter:
+          type: integer
+          minimum: 0
+      required:
+      - type
+      - title
+      - status
+      - code
+      - requestId
+    Credentials:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          maxLength: 4096
+          writeOnly: true
+      required:
+      - email
+      - password
+    Registration:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 12
+          maxLength: 128
+          writeOnly: true
+      required:
+      - email
+      - password
+    Session:
+      type: object
+      additionalProperties: false
+      properties:
+        userId:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        verified:
+          type: boolean
+        platformAdmin:
+          type: boolean
+        expiresAt:
+          type: string
+          format: date-time
+        csrfToken:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - userId
+      - email
+      - verified
+      - platformAdmin
+      - expiresAt
+      - csrfToken
+    Token:
+      type: object
+      additionalProperties: false
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 4096
+          writeOnly: true
+      required:
+      - token
+    Email:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+      required:
+      - email
+    Reset:
+      type: object
+      additionalProperties: false
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 4096
+          writeOnly: true
+        password:
+          type: string
+          minLength: 12
+          maxLength: 128
+          writeOnly: true
+      required:
+      - token
+      - password
+    Revision:
+      type: object
+      additionalProperties: false
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+      required:
+      - revision
+    Epoch:
+      type: object
+      additionalProperties: false
+      properties:
+        epoch:
+          type: integer
+          minimum: 0
+      required:
+      - epoch
+    OrganizationCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 255
+        description:
+          type: string
+          maxLength: 16000
+        contacts:
+          type: string
+          maxLength: 16000
+        currency:
+          type: string
+          minLength: 1
+          maxLength: 255
+          pattern: ^[A-Z]{3}$
+      required:
+      - id
+      - name
+      - timezone
+      - currency
+    OrganizationEdit:
+      type: object
+      additionalProperties: false
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 255
+        description:
+          type: string
+          maxLength: 16000
+        contacts:
+          type: string
+          maxLength: 16000
+        currency:
+          type: string
+          minLength: 1
+          maxLength: 255
+          pattern: ^[A-Z]{3}$
+      required:
+      - revision
+      - name
+      - timezone
+      - currency
+    Organization:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          minimum: 1
+        role:
+          type: string
+          enum:
+          - owner
+          - admin
+          - operator
+          - viewer
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 255
+        description:
+          type: string
+          maxLength: 16000
+        contacts:
+          type: string
+          maxLength: 16000
+        currency:
+          type: string
+          minLength: 1
+          maxLength: 255
+          pattern: ^[A-Z]{3}$
+      required:
+      - id
+      - revision
+      - role
+      - name
+      - timezone
+      - currency
+    Member:
+      type: object
+      additionalProperties: false
+      properties:
+        userId:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        role:
+          type: string
+          enum:
+          - owner
+          - admin
+          - operator
+          - viewer
+      required:
+      - userId
+      - email
+      - role
+    Invite:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        role:
+          type: string
+          enum:
+          - admin
+          - operator
+          - viewer
+      required:
+      - email
+      - role
+    Invitation:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        role:
+          type: string
+          enum:
+          - admin
+          - operator
+          - viewer
+        expiresAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - email
+      - role
+      - expiresAt
+    RoleEdit:
+      type: object
+      additionalProperties: false
+      properties:
+        role:
+          type: string
+          enum:
+          - admin
+          - operator
+          - viewer
+      required:
+      - role
+    Transfer:
+      type: object
+      additionalProperties: false
+      properties:
+        userId:
+          type: string
+          format: uuid
+      required:
+      - userId
+    Limits:
+      type: object
+      additionalProperties: false
+      properties:
+        dailyTokens:
+          type: integer
+          minimum: 0
+        turnsPerMinute:
+          type: integer
+          minimum: 1
+        maxSteps:
+          type: integer
+          minimum: 1
+        maxCalls:
+          type: integer
+          minimum: 1
+        timeoutSeconds:
+          type: integer
+          minimum: 1
+      required:
+      - dailyTokens
+      - turnsPerMinute
+      - maxSteps
+      - maxCalls
+      - timeoutSeconds
+    Config:
+      type: object
+      additionalProperties: false
+      properties:
+        schemaVersion:
+          type: integer
+          minimum: 1
+        description:
+          type: string
+          maxLength: 16000
+        avatar:
+          type: string
+          minLength: 1
+          maxLength: 255
+        language:
+          type: string
+          minLength: 1
+          maxLength: 255
+        style:
+          type: string
+          minLength: 1
+          maxLength: 255
+        instructions:
+          type: string
+          maxLength: 16000
+        systemPrompt:
+          type: string
+          maxLength: 16000
+        provider:
+          type: string
+          enum:
+          - mock
+          - groq
+        model:
+          type: string
+          minLength: 1
+          maxLength: 255
+        tools:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 255
+          maxItems: 500
+          uniqueItems: true
+        baseIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 500
+          uniqueItems: true
+        handoffRules:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 255
+          maxItems: 500
+        reviewRequired:
+          type: boolean
+        limits:
+          $ref: '#/components/schemas/Limits'
+        temperature:
+          type: number
+          minimum: 0
+          maximum: 2
+      required:
+      - schemaVersion
+      - language
+      - style
+      - instructions
+      - systemPrompt
+      - provider
+      - model
+      - tools
+      - baseIds
+      - handoffRules
+      - reviewRequired
+      - limits
+    AgentCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        config:
+          $ref: '#/components/schemas/Config'
+      required:
+      - name
+      - config
+    AgentDraft:
+      type: object
+      additionalProperties: false
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        config:
+          $ref: '#/components/schemas/Config'
+      required:
+      - revision
+      - name
+      - config
+    Agent:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        revision:
+          type: integer
+          minimum: 1
+        active:
+          type: boolean
+        publishedId:
+          type: string
+          format: uuid
+      required:
+      - id
+      - name
+      - revision
+      - active
+    AgentDetail:
+      type: object
+      additionalProperties: false
+      properties:
+        agent:
+          $ref: '#/components/schemas/Agent'
+        draft:
+          $ref: '#/components/schemas/Config'
+      required:
+      - agent
+      - draft
+    Activation:
+      type: object
+      additionalProperties: false
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        active:
+          type: boolean
+      required:
+      - revision
+      - active
+    Version:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+          minimum: 1
+        createdAt:
+          type: string
+          format: date-time
+        config:
+          $ref: '#/components/schemas/Config'
+      required:
+      - id
+      - number
+      - createdAt
+      - config
+    Base:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - id
+      - name
+    Name:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - name
+    Document:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        kind:
+          type: string
+          enum:
+          - text
+          - faq
+          - txt
+          - md
+        status:
+          type: string
+          enum:
+          - pending
+          - indexing
+          - ready
+          - failed
+          - deleted
+        revision:
+          type: integer
+          minimum: 1
+        errorCode:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - id
+      - title
+      - kind
+      - status
+      - revision
+    SourceText:
+      type: string
+      minLength: 1
+      maxLength: 1048576
+    Source:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        kind:
+          type: string
+          enum:
+          - text
+          - faq
+        content:
+          $ref: '#/components/schemas/SourceText'
+      required:
+      - title
+      - kind
+      - content
+    SourceEdit:
+      type: object
+      additionalProperties: false
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        content:
+          $ref: '#/components/schemas/SourceText'
+      required:
+      - revision
+      - title
+      - content
+    DocumentDetail:
+      type: object
+      additionalProperties: false
+      properties:
+        document:
+          $ref: '#/components/schemas/Document'
+        content:
+          $ref: '#/components/schemas/SourceText'
+      required:
+      - document
+      - content
+    Search:
+      type: object
+      additionalProperties: false
+      properties:
+        query:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+      - query
+    Hit:
+      type: object
+      additionalProperties: false
+      properties:
+        documentId:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          minimum: 1
+        ordinal:
+          type: integer
+          minimum: 0
+        heading:
+          type: string
+          minLength: 1
+          maxLength: 255
+        excerpt:
+          type: string
+          maxLength: 16000
+        score:
+          $ref: '#/components/schemas/Score'
+      required:
+      - documentId
+      - revision
+      - ordinal
+      - excerpt
+      - score
+    Score:
+      type: number
+    Hits:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Hit'
+          maxItems: 500
+      required:
+      - items
+    ServiceInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        priceMinor:
+          type: integer
+          minimum: 0
+          maximum: 99999999999
+        durationMin:
+          type: integer
+          minimum: 1
+          maximum: 1440
+        active:
+          type: boolean
+      required:
+      - name
+      - priceMinor
+      - durationMin
+      - active
+    ServiceEdit:
+      type: object
+      additionalProperties: false
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        priceMinor:
+          type: integer
+          minimum: 0
+          maximum: 99999999999
+        durationMin:
+          type: integer
+          minimum: 1
+          maximum: 1440
+        active:
+          type: boolean
+      required:
+      - revision
+      - name
+      - priceMinor
+      - durationMin
+      - active
+    Service:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        priceMinor:
+          type: integer
+          minimum: 0
+          maximum: 99999999999
+        durationMin:
+          type: integer
+          minimum: 1
+          maximum: 1440
+        active:
+          type: boolean
+      required:
+      - id
+      - revision
+      - name
+      - priceMinor
+      - durationMin
+      - active
+    ResourceInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        serviceIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 500
+        active:
+          type: boolean
+      required:
+      - name
+      - serviceIds
+      - active
+    ResourceEdit:
+      type: object
+      additionalProperties: false
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        serviceIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 500
+        active:
+          type: boolean
+      required:
+      - revision
+      - name
+      - serviceIds
+      - active
+    Resource:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        serviceIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 500
+        active:
+          type: boolean
+      required:
+      - id
+      - revision
+      - name
+      - serviceIds
+      - active
+    CustomerInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 255
+        notes:
+          type: string
+          maxLength: 16000
+        extraLabel:
+          type: string
+          minLength: 1
+          maxLength: 255
+        extraValue:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - name
+    CustomerEdit:
+      type: object
+      additionalProperties: false
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 255
+        notes:
+          type: string
+          maxLength: 16000
+        extraLabel:
+          type: string
+          minLength: 1
+          maxLength: 255
+        extraValue:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - revision
+      - name
+    Customer:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 255
+        notes:
+          type: string
+          maxLength: 16000
+        extraLabel:
+          type: string
+          minLength: 1
+          maxLength: 255
+        extraValue:
+          type: string
+          minLength: 1
+          maxLength: 255
+        lastSeen:
+          type: string
+          format: date-time
+      required:
+      - id
+      - revision
+      - name
+    Window:
+      type: object
+      additionalProperties: false
+      properties:
+        start:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$|^24:00$
+        end:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$|^24:00$
+      required:
+      - start
+      - end
+    Weekday:
+      type: integer
+      minimum: 1
+      maximum: 7
+    Weekly:
+      type: object
+      additionalProperties: false
+      properties:
+        weekday:
+          $ref: '#/components/schemas/Weekday'
+        windows:
+          type: array
+          items:
+            $ref: '#/components/schemas/Window'
+          maxItems: 500
+      required:
+      - weekday
+      - windows
+    Exception:
+      type: object
+      additionalProperties: false
+      properties:
+        day:
+          type: string
+          format: date
+        windows:
+          type: array
+          items:
+            $ref: '#/components/schemas/Window'
+          maxItems: 500
+      required:
+      - day
+      - windows
+    Schedule:
+      type: object
+      additionalProperties: false
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        weekly:
+          type: array
+          items:
+            $ref: '#/components/schemas/Weekly'
+          maxItems: 500
+        exceptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Exception'
+          maxItems: 500
+        stepMin:
+          type: integer
+          minimum: 1
+        minNoticeMin:
+          type: integer
+          minimum: 0
+        horizonDays:
+          type: integer
+          minimum: 1
+        bufferMin:
+          type: integer
+          minimum: 0
+      required:
+      - revision
+      - weekly
+      - exceptions
+      - stepMin
+      - minNoticeMin
+      - horizonDays
+      - bufferMin
+    Slot:
+      type: object
+      additionalProperties: false
+      properties:
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        resourceId:
+          type: string
+          format: uuid
+      required:
+      - start
+      - end
+      - resourceId
+    Slots:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Slot'
+          maxItems: 500
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 255
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - items
+      - timezone
+    Book:
+      type: object
+      additionalProperties: false
+      properties:
+        serviceId:
+          type: string
+          format: uuid
+        customerId:
+          type: string
+          format: uuid
+        resourceId:
+          type: string
+          format: uuid
+        start:
+          type: string
+          format: date-time
+        expectedPriceMinor:
+          type: integer
+          minimum: 0
+          maximum: 99999999999
+      required:
+      - serviceId
+      - customerId
+      - start
+      - expectedPriceMinor
+    Move:
+      type: object
+      additionalProperties: false
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        resourceId:
+          type: string
+          format: uuid
+        start:
+          type: string
+          format: date-time
+        expectedPriceMinor:
+          type: integer
+          minimum: 0
+          maximum: 99999999999
+      required:
+      - revision
+      - start
+      - expectedPriceMinor
+    Cancel:
+      type: object
+      additionalProperties: false
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - revision
+      - reason
+    Transition:
+      type: object
+      additionalProperties: false
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          enum:
+          - in_progress
+          - completed
+          - no_show
+      required:
+      - revision
+      - status
+    Appointment:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          minimum: 1
+        number:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          enum:
+          - confirmed
+          - in_progress
+          - completed
+          - cancelled
+          - no_show
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        customerId:
+          type: string
+          format: uuid
+        serviceId:
+          type: string
+          format: uuid
+        serviceName:
+          type: string
+          minLength: 1
+          maxLength: 255
+        resourceId:
+          type: string
+          format: uuid
+        priceMinor:
+          type: integer
+          minimum: 0
+          maximum: 99999999999
+        currency:
+          type: string
+          minLength: 1
+          maxLength: 255
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 255
+        conversationId:
+          type: string
+          format: uuid
+      required:
+      - id
+      - revision
+      - number
+      - status
+      - start
+      - end
+      - customerId
+      - serviceId
+      - serviceName
+      - resourceId
+      - priceMinor
+      - currency
+      - timezone
+    Change:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          minLength: 1
+          maxLength: 255
+        createdAt:
+          type: string
+          format: date-time
+        actorId:
+          type: string
+          format: uuid
+        summary:
+          type: string
+          maxLength: 16000
+      required:
+      - id
+      - action
+      - createdAt
+      - summary
+    Conversation:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        customerId:
+          type: string
+          format: uuid
+        botId:
+          type: string
+          format: uuid
+        state:
+          type: string
+          enum:
+          - ai
+          - waiting
+          - human
+          - closed
+        epoch:
+          type: integer
+          minimum: 0
+        assignee:
+          type: string
+          format: uuid
+        lastActivity:
+          type: string
+          format: date-time
+        preview:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - id
+      - agentId
+      - customerId
+      - botId
+      - state
+      - epoch
+      - lastActivity
+    Message:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        seq:
+          type: integer
+          minimum: 1
+        role:
+          type: string
+          enum:
+          - customer
+          - assistant
+          - operator
+          - system
+          - tool
+        body:
+          type: string
+          maxLength: 16000
+        createdAt:
+          type: string
+          format: date-time
+        delivery:
+          type: string
+          enum:
+          - ready
+          - sending
+          - sent
+          - unknown
+          - failed
+          - suppressed
+      required:
+      - id
+      - seq
+      - role
+      - body
+      - createdAt
+    Reply:
+      type: object
+      additionalProperties: false
+      properties:
+        epoch:
+          type: integer
+          minimum: 0
+        text:
+          type: string
+          maxLength: 16000
+          minLength: 1
+      required:
+      - epoch
+      - text
+    Proposal:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        operation:
+          type: string
+          enum:
+          - create
+          - cancel
+          - move
+        status:
+          type: string
+          enum:
+          - offered
+          - review
+          - done
+          - rejected
+          - expired
+          - conflict
+        expiresAt:
+          type: string
+          format: date-time
+        summary:
+          type: string
+          maxLength: 16000
+      required:
+      - id
+      - operation
+      - status
+      - expiresAt
+      - summary
+    Review:
+      type: object
+      additionalProperties: false
+      properties:
+        epoch:
+          type: integer
+          minimum: 0
+        decision:
+          type: string
+          enum:
+          - approve
+          - reject
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - epoch
+      - decision
+    ToolTrace:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        safeArgs:
+          type: string
+          maxLength: 16000
+        safeResult:
+          type: string
+          maxLength: 16000
+        outcome:
+          type: string
+          minLength: 1
+          maxLength: 255
+        durationMs:
+          type: integer
+          minimum: 0
+      required:
+      - name
+      - safeArgs
+      - safeResult
+      - outcome
+      - durationMs
+    Trace:
+      type: object
+      additionalProperties: false
+      properties:
+        requestId:
+          type: string
+          format: uuid
+        model:
+          type: string
+          minLength: 1
+          maxLength: 255
+        hits:
+          type: array
+          items:
+            $ref: '#/components/schemas/Hit'
+          maxItems: 500
+        tools:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToolTrace'
+          maxItems: 500
+        inputTokens:
+          type: integer
+          minimum: 0
+        outputTokens:
+          type: integer
+          minimum: 0
+        durationMs:
+          type: integer
+          minimum: 0
+        outcome:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - requestId
+      - model
+      - hits
+      - tools
+      - durationMs
+      - outcome
+    Preview:
+      type: object
+      additionalProperties: false
+      properties:
+        agentId:
+          type: string
+          format: uuid
+        source:
+          type: string
+          enum:
+          - draft
+          - published
+      required:
+      - agentId
+      - source
+    PreviewSession:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          minimum: 1
+        expiresAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - revision
+      - expiresAt
+    PreviewInput:
+      type: object
+      additionalProperties: false
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        text:
+          type: string
+          maxLength: 16000
+          minLength: 1
+        actionToken:
+          type: string
+          minLength: 1
+          maxLength: 4096
+          writeOnly: true
+      required:
+      - revision
+      oneOf:
+      - required:
+        - text
+      - required:
+        - actionToken
+    Choice:
+      type: object
+      additionalProperties: false
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 255
+        actionToken:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - label
+      - actionToken
+    PreviewResult:
+      type: object
+      additionalProperties: false
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        reply:
+          type: string
+          maxLength: 16000
+        buttons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Choice'
+          maxItems: 500
+        trace:
+          $ref: '#/components/schemas/Trace'
+        simulated:
+          type: boolean
+      required:
+      - revision
+      - reply
+      - buttons
+      - trace
+      - simulated
+    BotCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 4096
+          writeOnly: true
+        agentId:
+          type: string
+          format: uuid
+      required:
+      - token
+      - agentId
+    BotEdit:
+      type: object
+      additionalProperties: false
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        agentId:
+          type: string
+          format: uuid
+        enabled:
+          type: boolean
+      required:
+      - revision
+      - agentId
+      - enabled
+    Bot:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+          minLength: 1
+          maxLength: 255
+        enabled:
+          type: boolean
+        agentId:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          minimum: 1
+        health:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - id
+      - username
+      - enabled
+      - agentId
+      - revision
+      - health
+    Audit:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        requestId:
+          type: string
+          format: uuid
+        actor:
+          type: string
+          minLength: 1
+          maxLength: 255
+        action:
+          type: string
+          minLength: 1
+          maxLength: 255
+        outcome:
+          type: string
+          minLength: 1
+          maxLength: 255
+        subject:
+          type: string
+          format: uuid
+      required:
+      - id
+      - createdAt
+      - requestId
+      - actor
+      - action
+      - outcome
+    Stats:
+      type: object
+      additionalProperties: false
+      properties:
+        conversations:
+          type: integer
+          minimum: 0
+        messages:
+          type: integer
+          minimum: 0
+        customers:
+          type: integer
+          minimum: 0
+        bookings:
+          type: integer
+          minimum: 0
+        activeAgents:
+          type: integer
+          minimum: 0
+        handoffs:
+          type: integer
+          minimum: 0
+        toolSuccess:
+          type: integer
+          minimum: 0
+        toolFailure:
+          type: integer
+          minimum: 0
+        meanResponseMs:
+          type: integer
+          minimum: 0
+        inputTokens:
+          type: integer
+          minimum: 0
+        outputTokens:
+          type: integer
+          minimum: 0
+        unknownAttempts:
+          type: integer
+          minimum: 0
+        llmErrors:
+          type: integer
+          minimum: 0
+        quotaRemaining:
+          type: integer
+          minimum: 0
+      required:
+      - conversations
+      - messages
+      - customers
+      - bookings
+      - activeAgents
+      - handoffs
+      - toolSuccess
+      - toolFailure
+      - inputTokens
+      - outputTokens
+      - unknownAttempts
+      - llmErrors
+    PlatformOrg:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        state:
+          type: string
+          enum:
+          - active
+          - suspended
+          - archived
+      required:
+      - id
+      - name
+      - state
+    Block:
+      type: object
+      additionalProperties: false
+      properties:
+        suspended:
+          type: boolean
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - suspended
+      - reason
+    Provider:
+      type: object
+      additionalProperties: false
+      properties:
+        enabled:
+          type: boolean
+      required:
+      - enabled
+    Health:
+      type: object
+      additionalProperties: false
+      properties:
+        ready:
+          type: boolean
+      required:
+      - ready
+    UserSummary:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        disabled:
+          type: boolean
+      required:
+      - id
+      - disabled
+    Disable:
+      type: object
+      additionalProperties: false
+      properties:
+        disabled:
+          type: boolean
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - disabled
+      - reason
+    SystemError:
+      type: object
+      additionalProperties: false
+      properties:
+        requestId:
+          type: string
+          format: uuid
+        code:
+          type: string
+          minLength: 1
+          maxLength: 255
+        occurredAt:
+          type: string
+          format: date-time
+      required:
+      - requestId
+      - code
+      - occurredAt
+    OrganizationPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Organization'
+          maxItems: 500
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - items
+    MemberPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Member'
+          maxItems: 500
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - items
+    AgentPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Agent'
+          maxItems: 500
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - items
+    VersionPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Version'
+          maxItems: 500
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - items
+    BasePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Base'
+          maxItems: 500
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - items
+    DocumentPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Document'
+          maxItems: 500
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - items
+    ServicePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Service'
+          maxItems: 500
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - items
+    ResourcePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Resource'
+          maxItems: 500
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - items
+    CustomerPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Customer'
+          maxItems: 500
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - items
+    AppointmentPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Appointment'
+          maxItems: 500
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - items
+    ChangePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Change'
+          maxItems: 500
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - items
+    ConversationPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Conversation'
+          maxItems: 500
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - items
+    MessagePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+          maxItems: 500
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - items
+    ProposalPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Proposal'
+          maxItems: 500
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - items
+    TracePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Trace'
+          maxItems: 500
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - items
+    BotPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Bot'
+          maxItems: 500
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - items
+    AuditPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Audit'
+          maxItems: 500
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - items
+    PlatformOrgPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlatformOrg'
+          maxItems: 500
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - items
+    SystemErrorPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SystemError'
+          maxItems: 500
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - items
+    UserSummaryPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserSummary'
+          maxItems: 500
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - items
